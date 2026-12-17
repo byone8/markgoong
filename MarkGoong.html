@@ -113,6 +113,13 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #lock .btn{width:100%}
 #lock .err{color:var(--red);font-size:13px;margin:10px 0 0;min-height:1em}
 .why{display:flex;align-items:center;gap:5px;color:var(--red);font-size:12.5px;margin-top:5px}.why svg.i{width:14px;height:14px}
+.xtree{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 0}
+.xrow{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13.5px;cursor:pointer}
+.xrow:hover{background:var(--surface2)}
+.xrow input{margin:0;width:16px;height:16px;flex:none}
+.xrow svg.i{width:16px;height:16px;color:var(--muted);flex:none}
+.xrow .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow .n{color:var(--faint);font-size:12px}
 /* 썸네일 숨기기 */
 .grid.nothumb .thumb{display:none}
 .grid.list.nothumb .card{grid-template-columns:minmax(0,1fr)}
@@ -888,14 +895,14 @@ function renderMain(){
   h+=`<div class="head"><div>${crumbs()}<h2>${esc(viewTitle())}</h2><div class="count">${list.length}개${ui.query||ui.tag?" 찾음":""}</div></div><div class="acts">
     ${hasKids?`<button class="btn" data-action="toggleDeep" aria-pressed="${ui.deep}" title="하위 폴더의 즐겨찾기까지 한꺼번에 보기">${ic("folder")}하위 폴더 포함</button>`:""}
     ${ui.view.type==="dead"&&list.length?`<button class="btn danger" data-action="deadAll">${ic("trash")}모두 삭제</button>`:""}
-    ${inFolder?`<button class="btn" data-action="editFolder" data-id="${esc(ui.view.id)}">${ic("edit")}폴더 편집</button>`:""}
+    ${inFolder?`<button class="btn" data-action="editFolder" data-id="${esc(ui.view.id)}">${ic("edit")}폴더 편집</button><button class="btn" data-action="exportFolder" data-id="${esc(ui.view.id)}" title="이 폴더(하위 폴더 포함) 내보내기">${ic("up")}내보내기</button>`:""}
     <button class="btn" data-action="openAll" ${list.length?"":"disabled"}>${ic("open")}전부 열기</button>
     <button class="btn" data-action="toggleSelect" aria-pressed="${ui.selecting}">${ic("check")}${ui.selecting?"선택 끝내기":"여러 개 선택"}</button></div></div>`;
   if(inFolder) h+=folderTiles(ui.view.id);
   if(ui.view.type==="dead") h+=`<p class="hint" style="margin:-6px 2px 16px">열리지 않는 링크를 자동으로 모아요. 고치려면 편집에서 주소를 바꾸고, 사실 잘 열리는 곳이면 ✓ 버튼으로 목록에서 빼세요. ${cloud.on?(INFO.checkedAt?"마지막 검사: "+new Date(INFO.checkedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" · 6시간마다 자동 검사":"아직 검사 전이에요. 6시간 안에 자동으로 검사해요."):"웹 버전(GitHub 저장)에서만 검사해요."}</p>`;
   h+=tagChips();
   if(ui.selecting){
-    h+=`<div class="bulk"><strong>${ui.selected.size}개 선택</strong><button class="btn" data-action="selAll">모두 선택</button><select id="bulkMove" aria-label="옮길 곳"><option value="">옮길 폴더 선택</option>${folderOptions("__none__",null,"최상위 (폴더 밖)").replace('value=""','value="root"')}</select><button class="btn" data-action="bulkOpen" ${ui.selected.size?"":"disabled"}>열기</button>${ui.view.type==="dead"?`<button class="btn" data-action="bulkOk" ${ui.selected.size?"":"disabled"}>노링크에서 빼기</button>`:""}<button class="btn danger" data-action="bulkDel" ${ui.selected.size?"":"disabled"}>삭제</button></div>`;
+    h+=`<div class="bulk"><strong>${ui.selected.size}개 선택</strong><button class="btn" data-action="selAll">모두 선택</button><select id="bulkMove" aria-label="옮길 곳"><option value="">옮길 폴더 선택</option>${folderOptions("__none__",null,"최상위 (폴더 밖)").replace('value=""','value="root"')}</select><button class="btn" data-action="bulkOpen" ${ui.selected.size?"":"disabled"}>열기</button>${ui.view.type==="dead"?`<button class="btn" data-action="bulkOk" ${ui.selected.size?"":"disabled"}>노링크에서 빼기</button>`:""}<button class="btn" data-action="bulkExport" ${ui.selected.size?"":"disabled"}>내보내기</button><button class="btn danger" data-action="bulkDel" ${ui.selected.size?"":"disabled"}>삭제</button></div>`;
   }
   if(list.length&&curLayout()==="dash") h+=dashHtml(list);
   else if(list.length){const L=curLayout(),fixed=L==="gallery"&&db.settings.cols;h+=`<div class="grid ${L==="list"?"list":L==="compact"?"compact":""} ${fixed?"fixed":""} ${ui.selecting?"selecting":""} ${db.settings.thumbs?"":"nothumb"}" ${fixed?`style="--cols:${db.settings.cols}"`:""}>${list.map(cardHtml).join("")}</div>`}
@@ -1120,7 +1127,7 @@ function openSettings(){
   showDlg("설정",`
   ${installHtml()}
   <section class="sec"><h4>가져오기</h4><p>크롬, 엣지, 웨일 등에서 내보낸 북마크 HTML을 가져오면 북마크바·기타 북마크 같은 폴더 구조가 그대로 들어와요. 같은 위치의 같은 이름 폴더는 합치고, 이미 있는 주소는 건너뛰어요. MarkGoong 백업 파일도 불러올 수 있어요.</p><div class="line"><button type="button" class="btn primary" data-action="importPick">파일 가져오기</button></div></section>
-  <section class="sec"><h4>내보내기</h4><p>HTML은 다른 브라우저에 넣을 때, 전체 백업은 이미지와 모드까지 보관할 때 쓰세요.</p><div class="line"><button type="button" class="btn" data-action="exportHtml">브라우저용 HTML</button><button type="button" class="btn" data-action="exportJson">전체 백업 JSON</button><button type="button" class="btn" data-action="downloadData">데이터 파일</button></div></section>
+  <section class="sec"><h4>내보내기</h4><p>브라우저용 HTML은 크롬·엣지 등에 넣을 때, 백업 JSON은 이미지·별점·메모까지 보관할 때 쓰세요. 폴더별로 골라서 내보낼 수도 있고, 여러 개 선택에서 고른 것만 내보낼 수도 있어요.</p><div class="line"><button type="button" class="btn primary" data-action="exportPick">골라서 내보내기</button><button type="button" class="btn" data-action="exportHtml">전체 브라우저용 HTML</button><button type="button" class="btn" data-action="exportJson">전체 백업 JSON</button>${cloud.on?"":`<button type="button" class="btn" data-action="downloadData">데이터 파일</button>`}</div></section>
   ${cloud.on?`<section class="sec"><h4>저장과 복원</h4><p>GitHub 비공개 저장소(${esc(cloud.vault.owner)}/${esc(cloud.vault.repo)})에 자동 저장 중이에요. 저장할 때마다 기록이 남아서 언제로든 되돌릴 수 있어요.</p><div class="line"><button type="button" class="btn" data-action="showHistory">저장 기록에서 복원</button><button type="button" class="btn" data-action="undo" ${undoStack.length?"":"disabled"}>마지막 작업 되돌리기</button><button type="button" class="btn danger" data-action="lockDevice">이 기기에서 잠그기</button></div><div id="backupList"></div></section>`:
   `<section class="sec"><h4>저장과 복원</h4><p>${store.state==="connected"?"폴더에 자동 저장 중이고, 하루 한 번 data/backup 폴더에 백업해요.":"폴더를 연결하면 자동 저장과 자동 백업이 켜져요."}</p><div class="line">${store.state==="connected"?`<button type="button" class="btn" data-action="showBackups">백업에서 복원</button>`:store.support?`<button type="button" class="btn" data-action="${store.state==="reconnect"?"reconnect":"connect"}">폴더 연결</button>`:""}<button type="button" class="btn" data-action="undo" ${undoStack.length?"":"disabled"}>마지막 작업 되돌리기</button></div><div id="backupList"></div></section>`}
   <section class="sec"><h4>중복 정리</h4><p>${dups?`같은 주소가 ${dups}개 더 있어요.`:"중복된 주소가 없어요."}</p>${dups?`<div class="line"><button type="button" class="btn" data-action="dedupe">먼저 추가한 것만 남기기</button></div>`:""}</section>
@@ -1217,16 +1224,57 @@ function mergeData(data){
 async function safetyBackup(){
   if(store.state==="connected"&&store.dir){try{await writeBackup(await store.dir.getDirectoryHandle("data",{create:true}),fileText(db))}catch{}}
 }
-function exportHtml(){
+/* 내보낼 묶음: 고른 즐겨찾기 + 고른 폴더(빈 폴더 포함), 위쪽 폴더는 구조 유지를 위해 자동 포함 */
+function exportSet(bms,folderIds){
+  const keep=new Set(),byId=new Map(db.folders.map(f=>[f.id,f]));
+  const add=id=>{while(id&&!keep.has(id)){keep.add(id);id=byId.get(id)?.parentId||null}};
+  (folderIds||[]).forEach(add);bms.forEach(b=>add(b.folderId));
+  return {folders:db.folders.filter(f=>keep.has(f.id)),bookmarks:bms};
+}
+function fullSet(){return {folders:db.folders,bookmarks:db.bookmarks}}
+function fileLabel(t){return t?"-"+String(t).replace(/[\\/:*?"<>|\s]+/g,"_").slice(0,40):""}
+function exportJson(set=fullSet(),label=""){
+  const data=set.bookmarks===db.bookmarks?db:{version:2,updatedAt:Date.now(),folders:set.folders,bookmarks:set.bookmarks,settings:db.settings};
+  download(`markgoong-backup${fileLabel(label)}-${stamp().slice(0,8)}.json`,JSON.stringify(data,null,1),"application/json");
+  toast(`${set.bookmarks.length}개를 백업 JSON으로 내려받았어요. MarkGoong 설정 > 파일 가져오기로 다시 불러올 수 있어요.`);
+}
+function exportHtml(set=fullSet(),label=""){
+  const ids=new Set(set.bookmarks.map(b=>b.id)),keep=new Set(set.folders.map(f=>f.id));
   const ts=x=>Math.floor((x||Date.now())/1000);
   const pad=d=>"    ".repeat(d);
   const A=(b,d)=>`${pad(d)}<DT><A HREF="${esc(b.url)}" ADD_DATE="${ts(b.createdAt)}">${esc(b.title)}</A>\n`;
-  const inFolder=(parent,d)=>childFolders(parent).map(f=>`${pad(d)}<DT><H3 ADD_DATE="${ts()}" LAST_MODIFIED="${ts()}"${f.toolbar?' PERSONAL_TOOLBAR_FOLDER="true"':""}>${esc(f.name)}</H3>\n${pad(d)}<DL><p>\n${inFolder(f.id,d+1)}${pad(d)}</DL><p>\n`).join("")+
-    db.bookmarks.filter(b=>b.folderId===parent).sort((a,b)=>a.order-b.order).map(b=>A(b,d)).join("");
+  const inFolder=(parent,d)=>childFolders(parent).filter(f=>keep.has(f.id)).map(f=>`${pad(d)}<DT><H3 ADD_DATE="${ts()}" LAST_MODIFIED="${ts()}"${f.toolbar?' PERSONAL_TOOLBAR_FOLDER="true"':""}>${esc(f.name)}</H3>\n${pad(d)}<DL><p>\n${inFolder(f.id,d+1)}${pad(d)}</DL><p>\n`).join("")+
+    db.bookmarks.filter(b=>b.folderId===parent&&ids.has(b.id)).sort((a,b)=>a.order-b.order).map(b=>A(b,d)).join("");
   const body=inFolder(null,1);
-  download(`markgoong-bookmarks-${stamp().slice(0,8)}.html`,`<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n${body}</DL><p>\n`,"text/html");
-  toast("브라우저용 HTML을 내려받았어요.");
+  download(`markgoong-bookmarks${fileLabel(label)}-${stamp().slice(0,8)}.html`,`<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n${body}</DL><p>\n`,"text/html");
+  toast(`${set.bookmarks.length}개를 브라우저용 HTML로 내려받았어요. 크롬 북마크 관리자 > 북마크 가져오기로 넣을 수 있어요.`);
 }
+/* 골라서 내보내기: 폴더 트리에서 체크 (폴더를 체크하면 하위 폴더도 같이) */
+const EX={sel:new Set(),root:true};
+function exportPicked(){return db.bookmarks.filter(b=>b.folderId?EX.sel.has(b.folderId):EX.root)}
+function openExport(pre){
+  EX.sel=new Set(pre?descendants(pre):db.folders.map(f=>f.id));EX.root=!pre;
+  const direct=id=>db.bookmarks.filter(b=>b.folderId===id).length;
+  const rows=(p,d)=>childFolders(p).map(f=>`<label class="xrow" style="padding-left:${10+d*20}px"><input type="checkbox" data-xf="${esc(f.id)}">${ic(f.toolbar?"bar":"folder")}<span class="name">${esc(f.name)}</span><span class="n">${direct(f.id)}</span></label>`+rows(f.id,d+1)).join("");
+  showDlg("골라서 내보내기",`<p class="hint" style="margin:0 0 10px">내보낼 폴더를 고르세요. 폴더를 체크하면 그 안의 하위 폴더도 함께 체크돼요. 숫자는 폴더에 바로 들어 있는 즐겨찾기 개수예요.</p>
+    <div class="line" style="margin-bottom:8px"><button type="button" class="btn" data-action="xAll">모두 선택</button><button type="button" class="btn" data-action="xNone">모두 해제</button></div>
+    <div class="xtree" id="xTree"><label class="xrow"><input type="checkbox" data-xroot>${ic("all")}<span class="name">폴더 밖 즐겨찾기</span><span class="n">${direct(null)}</span></label>${rows(null,0)}</div>
+    <p class="hint" id="xSum" style="margin-top:10px"></p>`,
+    `<button type="button" class="btn" data-action="closeDlg">취소</button><button type="button" class="btn" data-action="xJson" id="xJ">백업 JSON</button><button type="button" class="btn primary" data-action="xHtml" id="xH">브라우저용 HTML</button>`);
+  $("#xTree").onchange=e=>{const t=e.target;
+    if(t.dataset.xroot!==undefined) EX.root=t.checked;
+    else if(t.dataset.xf) descendants(t.dataset.xf).forEach(id=>t.checked?EX.sel.add(id):EX.sel.delete(id));
+    paintExport()};
+  paintExport();
+}
+function paintExport(){
+  document.querySelectorAll("#xTree [data-xf]").forEach(c=>c.checked=EX.sel.has(c.dataset.xf));
+  const r=$("#xTree [data-xroot]");if(r) r.checked=EX.root;
+  const n=exportPicked().length,nf=EX.sel.size;
+  $("#xSum").textContent=n||nf?`폴더 ${nf}개, 즐겨찾기 ${n}개를 내보내요.`:"고른 게 없어요.";
+  $("#xH").disabled=$("#xJ").disabled=!n&&!nf;
+}
+function exportLabel(){const top=db.folders.filter(f=>EX.sel.has(f.id)&&!EX.sel.has(f.parentId));return top.length===1&&!EX.root?top[0].name:"selected"}
 async function showBackups(){
   const box=$("#backupList");
   try{
@@ -1286,7 +1334,14 @@ const actions={
   selAll(){visible().forEach(b=>ui.selected.add(b.id));renderMain()},
   bulkOpen(){openMany(db.bookmarks.filter(b=>ui.selected.has(b.id)))},
   async bulkDel(){const ids=[...ui.selected];if(await ask({title:`${ids.length}개를 삭제할까요?`,ok:"삭제",danger:true})) deleteMany(ids)},
-  importPick(){$("#importFile").click()},exportHtml,exportJson(){download(`markgoong-backup-${stamp().slice(0,8)}.json`,JSON.stringify(db,null,1),"application/json");toast("전체 백업을 내려받았어요.")},
+  importPick(){$("#importFile").click()},exportHtml:()=>exportHtml(),exportJson:()=>exportJson(),
+  exportPick:()=>openExport(),exportFolder(el){openExport(el.dataset.id)},
+  xAll(){EX.sel=new Set(db.folders.map(f=>f.id));EX.root=true;paintExport()},xNone(){EX.sel.clear();EX.root=false;paintExport()},
+  xHtml(){const l=exportLabel();exportHtml(exportSet(exportPicked(),[...EX.sel]),l);closeDlg()},
+  xJson(){const l=exportLabel();exportJson(exportSet(exportPicked(),[...EX.sel]),l);closeDlg()},
+  async bulkExport(){const bms=db.bookmarks.filter(b=>ui.selected.has(b.id));if(!bms.length) return;
+    const a=await ask({title:`${bms.length}개를 내보낼까요?`,body:"브라우저용 HTML은 크롬·엣지 같은 브라우저에 넣을 때, 백업 JSON은 MarkGoong에 다시 불러올 때 써요. 폴더 구조도 함께 담겨요.",ok:"브라우저용 HTML",extra:"백업 JSON"});
+    if(a===true) exportHtml(exportSet(bms),"selected");else if(a==="extra") exportJson(exportSet(bms),"selected")},
   showBackups,restore(el){restore(el.dataset.n)},
   toggleThumbs(){db.settings.thumbs=!db.settings.thumbs;touch();render();showHud(db.settings.thumbs?"썸네일 보이기":"썸네일 숨기기")},
   async deadAll(){const ids=db.bookmarks.filter(isDead).map(b=>b.id);if(ids.length&&await ask({title:`노링크 ${ids.length}개를 모두 삭제할까요?`,body:"삭제한 뒤에도 되돌리기로 살릴 수 있어요.",ok:"모두 삭제",danger:true})) deleteMany(ids)},
