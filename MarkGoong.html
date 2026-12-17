@@ -587,11 +587,13 @@ async function localCheck(quiet){
   try{
     if(!(await lcProbe("https://www.google.com/generate_204",8000))&&!(await lcProbe("https://www.naver.com/",8000))){if(!quiet) toast("인터넷이 불안정해서 확인하지 못했어요.");return}
     /* 한국의 차단은 들쭉날쭉해서(같은 사이트도 가끔 연결됨) 링크마다 두 번씩 접속해 보고 사이트 단위로 판단:
-       정상 사이트는 실패가 거의 0이라, 한 사이트에서 실패가 2번 이상·10% 이상이면 그 사이트 링크를 모두 차단으로 봄 */
-    const q=urls.flatMap(u=>[u,u]),bad={},host={},hostOf=u=>{try{return new URL(u).hostname}catch{return u}};let i=0;LC.total=q.length;
+       정상 사이트는 실패가 거의 0이라, 한 사이트(하위 주소 묶음)에서 실패가 2번 이상·10% 이상이면 그 사이트 링크를 모두 차단으로 봄 */
+    const q=urls.flatMap(u=>[u,u]),bad={},host={},hostOf=u=>{try{const p=new URL(u).hostname.split(".");/* kr31.topgirl.co, kr32.topgirl.co처럼 앞만 다른 주소는 같은 사이트로 묶음 (co.kr 같은 2단 도메인은 3칸) */
+      const n=p.length>2&&p.at(-1).length===2&&/^(co|com|net|org|go|ac|or|ne|re|pe|ed|gov|edu)$/.test(p.at(-2))?3:2;return p.slice(-n).join(".")}catch{return u}};let i=0;LC.total=q.length;
     const tick=()=>{LC.done++;const el=$("#lcBtn");if(el) el.lastChild.textContent=` 확인 중 ${Math.round(LC.done/LC.total*100)}%`};
     await Promise.all(Array.from({length:8},async()=>{while(i<q.length){const u=q[i++],ok=await lcProbe(u),h=host[hostOf(u)]||(host[hostOf(u)]={n:0,f:0});h.n++;if(!ok){h.f++;bad[u]=(bad[u]||0)+1}tick()}}));
-    const fail=new Set(urls.filter(u=>{const h=host[hostOf(u)];return bad[u]>=2||(h.f>=2&&h.f/h.n>=.1)}));
+    urls.forEach(u=>{if(bad[u]>=2) host[hostOf(u)].both=true}); // 같은 링크가 두 번 다 실패 = 사이트가 막혔다는 강한 신호
+    const fail=new Set(urls.filter(u=>{const h=host[hostOf(u)];return bad[u]>=2||(h.f>=2&&h.f/h.n>=(h.both?.03:.1))}));
     const failProbes=Object.values(bad).reduce((x,y)=>x+y,0);
     if(failProbes>Math.max(40,q.length*.5)){if(!quiet) toast("실패가 너무 많아요. 인터넷 상태를 확인하고 다시 해 주세요.");return}
     /* 한 번 차단으로 잡힌 링크는 남겨 둠(차단이 들쭉날쭉해서 다음 확인 때 우연히 열릴 수 있음). 빼려면 ✓ 또는 주소 수정 */
