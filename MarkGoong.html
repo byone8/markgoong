@@ -51,6 +51,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .side{position:relative;background:var(--side-bg);color:var(--side-ink);display:flex;flex-direction:column;min-height:0;min-width:0;z-index:20;border-right:1px solid var(--line);transition:opacity .12s}
 .brand{display:flex;align-items:center;height:70px;padding:0 20px;flex:none;min-width:0}
 .brand h1{font:800 19px/1 var(--sans);margin:0;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1 a{color:inherit;text-decoration:none;cursor:pointer}.brand h1 a:hover{opacity:.75}
 .caret{width:18px;height:18px;display:grid;place-items:center;flex:none;border-radius:4px;color:var(--side-muted)}
 .caret svg.i{width:14px;height:14px;transition:transform .15s}
 .caret.open svg.i{transform:rotate(90deg)}
@@ -350,7 +351,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 <div class="app" id="app">
   <div class="scrim" data-action="closeMenu"></div>
   <aside class="side" aria-label="탐색">
-    <div class="brand"><h1>MarkGoong</h1></div>
+    <div class="brand"><h1><a href="MarkGoong.html" data-action="home" title="메인으로 (전체 · 폴더별 보기)">MarkGoong</a></h1></div>
     <nav class="nav" id="nav"></nav>
     <div id="store"></div>
     <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="사이드바 너비 조절. 끌어서 조절, 더블클릭하면 닫기" title="끌어서 너비 조절 · 더블클릭하면 닫기"></div>
@@ -1318,6 +1319,8 @@ const actions={
   openMenu(){$("#app").classList.add("open")},closeMenu,closeDlg,toggleSide(){setSideHidden(!db.settings.sideHidden)},undo(){undo();closeIfOpen()},
   add(){openEditor()},settings:openSettings,connect:connectFolder,reconnect,downloadData:downloadDataFile,
   noticeOff(){try{localStorage.setItem("mg-notice-off","1")}catch{}renderMain()},
+  home(){ui.view={type:"all"};ui.query="";ui.tag="";ui.selecting=false;ui.selected.clear();$("#q").value="";
+    if(db.settings.layoutAll!=="dash"){db.settings.layoutAll="dash";touch()}closeMenu();closeIfOpen();render();$("#content").scrollTop=0},
   nav(el){ui.view={type:el.dataset.t,id:el.dataset.id};ui.tag="";ui.selected.clear();if(el.dataset.t==="folder") revealFolder(el.dataset.id);closeMenu();render();$("#content").scrollTop=0},
   rate(el){setRating(el.closest(".card,.drow").dataset.id,Number(el.dataset.n))},
   draftStar(el){if(!draft) return;const n=Number(el.dataset.n);draft.rating=draft.rating===n?0:n;$("#edStars").innerHTML=starBtns(draft.rating,"draftStar")},
