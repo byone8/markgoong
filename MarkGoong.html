@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarkGoong</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Cpath d='M6 28c11 0 19-5 26-16 7 11 15 16 26 16-5 4-10 5-15 5H21c-5 0-10-1-15-5z' fill='%23FAFAFA'/%3E%3Cpath d='M22 37h20v20l-10-7-10 7z' fill='%23A1A1AA'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M22 37h20v20l-10-7-10 7z' fill='%23A1A1AA'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#F4F4F5; --surface:#FFFFFF; --surface2:#F1F1F3; --surface3:#E6E6E9; --ink:#18181B; --muted:#62626B; --faint:#9C9CA4; --line:#E4E4E7; --line2:#CDCDD3;
@@ -105,6 +105,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #lock label.rm{display:flex;gap:8px;align-items:center;margin:12px 0 16px;font-size:13px;color:var(--muted)}
 #lock .btn{width:100%}
 #lock .err{color:var(--red);font-size:13px;margin:10px 0 0;min-height:1em}
+.why{display:flex;align-items:center;gap:5px;color:var(--red);font-size:12.5px;margin-top:5px}.why svg.i{width:14px;height:14px}
 /* 썸네일 숨기기 */
 .grid.nothumb .thumb{display:none}
 .grid.list.nothumb .card{grid-template-columns:minmax(0,1fr)}
@@ -364,7 +365,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const ICONS={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',list:'<rect x="4" y="5" width="6" height="5"/><rect x="4" y="14" width="6" height="5"/><path d="M13 7h7M13 16h7"/>',rows:'<path d="M4 6h16M4 12h16M4 18h16"/>',pin:'<path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',check:'<path d="m5 12 5 5 9-10"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',chev:'<path d="m9 6 6 6-6 6"/>',bar:'<path d="M7 4h10v16l-5-4-5 4z"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dash:'<rect x="3.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="13" y="4" width="7.5" height="9" rx="1.5"/><path d="M13 17h7.5M13 20h5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 1-10z"/>',all:'<path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10c5 0 8-2 10-6 2 4 5 6 10 6z"/>',image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/>'};
+const ICONS={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',list:'<rect x="4" y="5" width="6" height="5"/><rect x="4" y="14" width="6" height="5"/><path d="M13 7h7M13 16h7"/>',rows:'<path d="M4 6h16M4 12h16M4 18h16"/>',pin:'<path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',check:'<path d="m5 12 5 5 9-10"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',chev:'<path d="m9 6 6 6-6 6"/>',bar:'<path d="M7 4h10v16l-5-4-5 4z"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dash:'<rect x="3.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="13" y="4" width="7.5" height="9" rx="1.5"/><path d="M13 17h7.5M13 20h5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 1-10z"/>',all:'<path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10c5 0 8-2 10-6 2 4 5 6 10 6z"/>',unlink:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l3 3M20 20l-3-3"/>',image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
 /* ---------- 데이터 ---------- */
@@ -374,7 +375,7 @@ const ui={view:{type:"all"},query:"",tag:"",selecting:false,selected:new Set(),d
 try{ui.open=new Set(JSON.parse(localStorage.getItem("mg-open")||"[]"));ui.deep=localStorage.getItem("mg-deep")==="1"}catch{}
 function saveOpen(){try{localStorage.setItem("mg-open",JSON.stringify([...ui.open]))}catch{}}
 const store={support:typeof window.showDirectoryPicker==="function",state:"none",dir:null,saving:false,dirty:false,error:""};
-const cloud={on:false,vault:null,token:"",remember:true,sha:"",checkedAt:0,again:false};
+const cloud={on:false,vault:null,token:"",remember:true,sha:"",infoSha:"",checkedAt:0,again:false};
 
 function safeUrl(raw){
   let s=String(raw||"").trim(); if(!s) return "";
@@ -417,7 +418,7 @@ function normalize(raw){
     folderId:folderIds.has(String(b.folderId))?String(b.folderId):(b.modeId&&modeIds.has(String(b.modeId))?String(b.modeId):null),tags:(Array.isArray(b.tags)?b.tags:[]).map(t=>String(t).trim()).filter(Boolean).slice(0,20),
     memo:String(b.memo||"").slice(0,2000),thumb:safeThumb(b.thumb),fit:b.fit==="contain"?"contain":"cover",pinned:!!b.pinned,
     rating:Math.min(5,Math.max(0,Math.round(Number(b.rating)||0))),
-    thumbAuto:!!b.thumbAuto,metaAt:Number(b.metaAt)||0,noAuto:!!b.noAuto,
+    thumbAuto:!!b.thumbAuto,metaAt:Number(b.metaAt)||0,noAuto:!!b.noAuto,linkOk:typeof b.linkOk==="string"?b.linkOk:"",
     clicks:Number(b.clicks)||0,lastOpened:Number(b.lastOpened)||0,createdAt:Number(b.createdAt)||0,order:Number.isFinite(b.order)?b.order:i
   }));
   return d;
@@ -523,14 +524,31 @@ async function gh(p,opt={}){
   return r;
 }
 /* 데이터 파일 읽기. 1MB가 넘으면 contents API가 내용을 비워 보내므로 blob API로 다시 받음 */
-async function cloudFetch(ref){
-  const v=cloud.vault,r=await gh(`/contents/${v.path.split("/").map(encodeURIComponent).join("/")}${ref?"?ref="+encodeURIComponent(ref):"?ref="+encodeURIComponent(v.branch)}`);
-  if(r.status===404) return {sha:"",data:null};
+async function ghFile(path,ref){
+  const r=await gh(`/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(ref||cloud.vault.branch)}`);
+  if(r.status===404) return {sha:"",text:""};
   if(!r.ok) throw new Error("read "+r.status);
   const j=await r.json();let b64=j.content;
   if(!b64&&j.size>0){const br=await gh(`/git/blobs/${j.sha}`);if(!br.ok) throw new Error("blob "+br.status);b64=(await br.json()).content}
-  return {sha:j.sha,data:normalize(JSON.parse(new TextDecoder().decode(b64ToBytes(b64||"e30="))))};
+  return {sha:j.sha,text:new TextDecoder().decode(b64ToBytes(b64||""))};
 }
+async function cloudFetch(ref){
+  const f=await ghFile(cloud.vault.path,ref);
+  return {sha:f.sha,data:f.sha?normalize(JSON.parse(f.text||"{}")):null};
+}
+/* 링크 검사 결과 (GitHub Actions가 6시간마다 linkinfo.json에 씀): 죽은 링크와 대표 이미지 */
+const INFO={checkedAt:0,links:{}};
+async function loadInfo(){
+  if(!cloud.on||!cloud.token) return;
+  try{const f=await ghFile("linkinfo.json");if(!f.sha||f.sha===cloud.infoSha) return;
+    const j=JSON.parse(f.text);cloud.infoSha=f.sha;INFO.checkedAt=Number(j.checkedAt)||0;INFO.links=j.links&&typeof j.links==="object"?j.links:{};
+    if(cloud.remember) kvSet(PATH_KEY+":info",{checkedAt:INFO.checkedAt,links:INFO.links});
+    render();
+  }catch{}
+}
+function infoOf(b){return INFO.links[b.url]||null}
+function infoImg(b){if(!db.settings.autoThumb||b.noAuto) return "";const i=infoOf(b);return i&&typeof i.img==="string"&&/^https:\/\//.test(i.img)?i.img:""}
+function isDead(b){const i=infoOf(b);return !!(i&&i.dead&&b.linkOk!==b.url)}
 async function cloudSave(){
   clearTimeout(saveTimer);
   if(!cloud.on||!cloud.token||!store.dirty) {renderStore();return}
@@ -564,12 +582,13 @@ async function cloudPull(force){
   if(!force&&Date.now()-cloud.checkedAt<15000) return;
   cloud.checkedAt=Date.now();
   try{const r=await cloudFetch();if(r.data&&r.sha!==cloud.sha){db=r.data;cloud.sha=r.sha;ensureView();applyTheme();saveCache();render();if(!force) toast("다른 기기의 변경을 불러왔어요.")}}catch{}
+  loadInfo();
 }
 /* 처음 열 때: 캐시와 GitHub 내용을 맞춤 */
 async function cloudStart(){
   store.state="cloud";renderStore();
   let r;try{r=await cloudFetch()}catch(e){if(e.message!=="401"){store.error="GitHub에 연결하지 못했어요. 이 기기에 있던 내용을 보여줘요.";renderStore()}return}
-  store.error="";
+  store.error="";loadInfo();
   if(!r.data){cloud.sha="";store.dirty=true;cloudSave();return} /* 데이터 파일이 아직 없으면 지금 내용으로 만듦 */
   if(store.dirty&&cloud.sha===r.sha){cloudSave();return} /* 이 기기에서 저장 못 한 변경 → 이어서 저장 */
   if(store.dirty){await cloudConflict();return}
@@ -597,7 +616,7 @@ function cloudLock(msg){
 async function lockDevice(){
   if(!await ask({title:"이 기기에서 잠글까요?",body:"이 기기에 저장된 열쇠와 즐겨찾기 사본을 지워요. 다음에 열 때 비밀번호를 다시 넣어야 해요. GitHub에 저장된 즐겨찾기는 그대로예요.",ok:"잠그기",danger:true})) return;
   if(store.dirty) await cloudSave();
-  await kvSet(PATH_KEY+":cache",null);await kvSet(PATH_KEY+":cloud",null);
+  await kvSet(PATH_KEY+":cache",null);await kvSet(PATH_KEY+":cloud",null);await kvSet(PATH_KEY+":info",null);
   try{localStorage.removeItem("mg-token");sessionStorage.removeItem("mg-token")}catch{}
   location.reload();
 }
@@ -637,6 +656,7 @@ async function boot(){
     /* 웹: 이 기기 사본(기억한 경우)을 먼저 보여주고, GitHub 내용과 맞춤 */
     const c=cloud.remember?await kvGet(PATH_KEY+":cache"):null,meta=cloud.remember&&await kvGet(PATH_KEY+":cloud")||{};
     db=c?normalize(c):emptyDb();cloud.sha=meta.sha||"";store.dirty=!!(c&&meta.dirty);
+    const inf=cloud.remember&&await kvGet(PATH_KEY+":info");if(inf&&inf.links){INFO.checkedAt=inf.checkedAt||0;INFO.links=inf.links}
     applyTheme();ensureView();paintStatic();render();
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("preload")));
     if(cloud.token) await cloudStart();else cloudLock();
@@ -664,7 +684,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>db&&app
 function ensureView(){
   const v=ui.view;
   if(v.type==="folder"&&!db.folders.some(f=>f.id===v.id)) ui.view={type:"all"};
-  if(!["all","pinned","frequent","folder"].includes(ui.view.type)) ui.view={type:"all"};
+  if(!["all","pinned","frequent","dead","folder"].includes(ui.view.type)) ui.view={type:"all"};
 }
 function paintStatic(){
   $("#searchIcon").innerHTML=ic("search");
@@ -688,6 +708,7 @@ function viewBase(){
   const v=ui.view,all=db.bookmarks;
   if(v.type==="pinned") return all.filter(b=>b.pinned);
   if(v.type==="frequent") return all.filter(b=>b.clicks>0).sort((a,b)=>b.clicks-a.clicks).slice(0,30);
+  if(v.type==="dead") return all.filter(isDead);
   if(v.type==="folder"){if(!deepView()) return all.filter(b=>b.folderId===v.id);const ids=new Set(descendants(v.id));return all.filter(b=>ids.has(b.folderId))}
   return all;
 }
@@ -706,6 +727,7 @@ function viewTitle(){
   const v=ui.view;
   if(v.type==="pinned") return "고정한 즐겨찾기";
   if(v.type==="frequent") return "자주 여는 곳";
+  if(v.type==="dead") return "노링크";
   if(v.type==="folder") return db.folders.find(f=>f.id===v.id)?.name||"";
   return "전체 즐겨찾기";
 }
@@ -738,7 +760,7 @@ function folderRows(parentId,depth,counts){
   }).join("");
 }
 function renderNav(){
-  const smart=[["all","all","전체",db.bookmarks.length],["pinned","star","고정",db.bookmarks.filter(b=>b.pinned).length],["frequent","fire","자주 여는 곳",db.bookmarks.filter(b=>b.clicks>0).length]];
+  const smart=[["all","all","전체",db.bookmarks.length],["pinned","star","고정",db.bookmarks.filter(b=>b.pinned).length],["frequent","fire","자주 여는 곳",db.bookmarks.filter(b=>b.clicks>0).length],["dead","unlink","노링크",db.bookmarks.filter(isDead).length]];
   let h=smart.map(([t,i,n,c])=>`<button class="item ${ui.view.type===t?"on":""}" data-action="nav" data-t="${t}">${ic(i)}<span class="name">${n}</span><span class="n">${c}</span></button>`).join("");
   h+=`<h2>폴더<button data-action="addFolder" data-parent="" aria-label="최상위 폴더 추가" title="폴더 추가">${ic("plus")}</button></h2>`;
   h+=`<div class="tree" data-drop="root:">${folderRows(null,0,folderCounts())}</div>`;
@@ -763,7 +785,8 @@ function hash(s){let h=0;for(const c of s) h=(h*31+c.charCodeAt(0))|0;return Mat
 const LAT=[["#1F1F22","#26262A"],["#2E2E32","#36363B"],["#3F3F44","#47474D"],["#55555B","#5D5D63"],["#6B6B72","#73737A"],["#8A8A90","#929298"]];
 function thumbHtml(b){
   if(b.thumb&&!b.thumbAuto) return `<img class="pic ${b.fit==="contain"?"contain":""}" src="${esc(b.thumb)}" alt="" loading="lazy" draggable="false">`;
-  const auto=b.thumb?`<img class="pic auto" src="${esc(b.thumb)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer" onload="thumbLoad(this)" onerror="thumbErr(this)">`:"";
+  const ii=infoImg(b),src=ii||b.thumb; /* 링크 검사가 찾은 대표 이미지를 먼저 씀 */
+  const auto=src?`<img class="pic auto" ${ii?'data-info="1"':""} src="${esc(src)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer" onload="thumbLoad(this)" onerror="thumbErr(this)">`:"";
   return sealHtml(b)+auto;
 }
 function sealHtml(b){
@@ -793,10 +816,11 @@ function cardHtml(b){
     <div class="meta"><a class="title" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" data-open title="${esc(b.title)}">${esc(b.title)}</a>
       ${rateHtml(b)}
       <div class="host">${esc(hostOf(b.url))}</div>
+      ${isDead(b)?`<div class="why">${ic("unlink")}${esc(infoOf(b).why||"열 수 없음")}</div>`:""}
       ${b.memo?`<p class="memo">${esc(b.memo)}</p>`:""}
       ${b.tags.length?`<div class="tags">${b.tags.slice(0,4).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
     </div>
-    <div class="acts-card"><button class="pin ${b.pinned?"on":""}" data-action="pin" aria-label="${b.pinned?"고정 해제":"고정"}" title="${b.pinned?"고정 해제":"고정"}">${ic("star")}</button><button data-action="edit" aria-label="${esc(b.title)} 편집" title="편집">${ic("edit")}</button><button data-action="del" aria-label="${esc(b.title)} 삭제" title="삭제">${ic("trash")}</button></div>
+    <div class="acts-card">${ui.view.type==="dead"?`<button data-action="deadOk" aria-label="잘 열려요, 노링크에서 빼기" title="잘 열려요 (노링크에서 빼기)">${ic("check")}</button>`:""}<button class="pin ${b.pinned?"on":""}" data-action="pin" aria-label="${b.pinned?"고정 해제":"고정"}" title="${b.pinned?"고정 해제":"고정"}">${ic("star")}</button><button data-action="edit" aria-label="${esc(b.title)} 편집" title="편집">${ic("edit")}</button><button data-action="del" aria-label="${esc(b.title)} 삭제" title="삭제">${ic("trash")}</button></div>
   </article>`;
 }
 /* ---------- 별점 (수동, 0~5) ---------- */
@@ -822,18 +846,21 @@ function renderMain(){
   const inFolder=ui.view.type==="folder",hasKids=inFolder&&childFolders(ui.view.id).length>0;
   h+=`<div class="head"><div>${crumbs()}<h2>${esc(viewTitle())}</h2><div class="count">${list.length}개${ui.query||ui.tag?" 찾음":""}</div></div><div class="acts">
     ${hasKids?`<button class="btn" data-action="toggleDeep" aria-pressed="${ui.deep}" title="하위 폴더의 즐겨찾기까지 한꺼번에 보기">${ic("folder")}하위 폴더 포함</button>`:""}
+    ${ui.view.type==="dead"&&list.length?`<button class="btn danger" data-action="deadAll">${ic("trash")}모두 삭제</button>`:""}
     ${inFolder?`<button class="btn" data-action="editFolder" data-id="${esc(ui.view.id)}">${ic("edit")}폴더 편집</button>`:""}
     <button class="btn" data-action="openAll" ${list.length?"":"disabled"}>${ic("open")}전부 열기</button>
     <button class="btn" data-action="toggleSelect" aria-pressed="${ui.selecting}">${ic("check")}${ui.selecting?"선택 끝내기":"여러 개 선택"}</button></div></div>`;
   if(inFolder) h+=folderTiles(ui.view.id);
+  if(ui.view.type==="dead") h+=`<p class="hint" style="margin:-6px 2px 16px">열리지 않는 링크를 자동으로 모아요. 고치려면 편집에서 주소를 바꾸고, 사실 잘 열리는 곳이면 ✓ 버튼으로 목록에서 빼세요. ${cloud.on?(INFO.checkedAt?"마지막 검사: "+new Date(INFO.checkedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" · 6시간마다 자동 검사":"아직 검사 전이에요. 6시간 안에 자동으로 검사해요."):"웹 버전(GitHub 저장)에서만 검사해요."}</p>`;
   h+=tagChips();
   if(ui.selecting){
-    h+=`<div class="bulk"><strong>${ui.selected.size}개 선택</strong><button class="btn" data-action="selAll">모두 선택</button><select id="bulkMove" aria-label="옮길 곳"><option value="">옮길 폴더 선택</option>${folderOptions("__none__",null,"최상위 (폴더 밖)").replace('value=""','value="root"')}</select><button class="btn" data-action="bulkOpen" ${ui.selected.size?"":"disabled"}>열기</button><button class="btn danger" data-action="bulkDel" ${ui.selected.size?"":"disabled"}>삭제</button></div>`;
+    h+=`<div class="bulk"><strong>${ui.selected.size}개 선택</strong><button class="btn" data-action="selAll">모두 선택</button><select id="bulkMove" aria-label="옮길 곳"><option value="">옮길 폴더 선택</option>${folderOptions("__none__",null,"최상위 (폴더 밖)").replace('value=""','value="root"')}</select><button class="btn" data-action="bulkOpen" ${ui.selected.size?"":"disabled"}>열기</button>${ui.view.type==="dead"?`<button class="btn" data-action="bulkOk" ${ui.selected.size?"":"disabled"}>노링크에서 빼기</button>`:""}<button class="btn danger" data-action="bulkDel" ${ui.selected.size?"":"disabled"}>삭제</button></div>`;
   }
   if(list.length&&curLayout()==="dash") h+=dashHtml(list);
   else if(list.length){const L=curLayout(),fixed=L==="gallery"&&db.settings.cols;h+=`<div class="grid ${L==="list"?"list":L==="compact"?"compact":""} ${fixed?"fixed":""} ${ui.selecting?"selecting":""} ${db.settings.thumbs?"":"nothumb"}" ${fixed?`style="--cols:${db.settings.cols}"`:""}>${list.map(cardHtml).join("")}</div>`}
   else if(ui.query||ui.tag) h+=`<div class="empty"><h3>찾는 즐겨찾기가 없어요</h3><p>다른 단어로 검색하거나 조건을 지워 보세요.</p><button class="btn" data-action="clearFilter">검색 조건 지우기</button></div>`;
   else if(ui.view.type==="pinned") h+=`<div class="empty"><h3>고정한 즐겨찾기가 없어요</h3><p>카드의 별 버튼을 누르면 여기에 모여요.</p></div>`;
+  else if(ui.view.type==="dead") h+=`<div class="empty"><h3>노링크가 없어요</h3><p>모든 즐겨찾기가 잘 열려요.</p></div>`;
   else if(ui.view.type==="frequent") h+=`<div class="empty"><h3>아직 연 즐겨찾기가 없어요</h3><p>즐겨찾기를 열면 많이 쓴 순서대로 여기에 모여요.</p></div>`;
   else if(hasKids) h+=`<p class="hint" style="margin:4px 2px">이 폴더에 바로 들어 있는 즐겨찾기는 없어요. 위의 하위 폴더를 열거나 '하위 폴더 포함'을 눌러 보세요.</p>`;
   else h+=`<div class="empty"><h3>즐겨찾기를 추가하세요</h3><p>주소를 붙여넣거나, 주소창의 링크를 이 화면으로 끌어다 놓으면 돼요.</p><button class="btn primary" data-action="add">${ic("plus")}즐겨찾기 추가</button> <button class="btn" data-action="settings">크롬 즐겨찾기 가져오기</button></div>`;
@@ -874,7 +901,7 @@ function ytId(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,
   if(h==="youtu.be") return x.pathname.slice(1).split("/")[0];
   if(h==="youtube.com"){if(x.searchParams.get("v")) return x.searchParams.get("v");const m=x.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/);if(m) return m[2]}}catch{}return ""}
 function shotUrl(u){return "https://s0.wp.com/mshots/v1/"+encodeURIComponent(u)+"?w=800&h=500"}
-function needsAuto(b){return db.settings.autoThumb&&!b.thumb&&!b.noAuto&&/^https?:/.test(b.url)&&!(b.metaAt&&Date.now()-b.metaAt<7*864e5)}
+function needsAuto(b){return db.settings.autoThumb&&!b.thumb&&!infoImg(b)&&!b.noAuto&&/^https?:/.test(b.url)&&!(b.metaAt&&Date.now()-b.metaAt<7*864e5)}
 function queueAuto(id){if(AUTO.seen.has(id)) return;AUTO.seen.add(id);AUTO.q.push(id);pumpAuto()}
 function pumpAuto(){while(AUTO.busy<2&&AUTO.q.length){const id=AUTO.q.shift();AUTO.busy++;fetchAuto(id).catch(()=>{}).finally(()=>{AUTO.busy--;pumpAuto()})}}
 async function fetchAuto(id){
@@ -909,7 +936,9 @@ function thumbLoad(img){
   img.classList.add("ok");
 }
 function thumbErr(img){
-  const c=img.closest(".card"),b=c&&db.bookmarks.find(x=>x.id===c.dataset.id);if(!b||!b.thumbAuto) return;
+  const c=img.closest(".card"),b=c&&db.bookmarks.find(x=>x.id===c.dataset.id);
+  if(img.dataset.info){img.removeAttribute("data-info");if(b&&b.thumb&&b.thumbAuto) img.src=b.thumb;else img.remove();return}
+  if(!b||!b.thumbAuto) return;
   b.thumb=b.thumb.includes("/mshots/")?"":shotUrl(b.url);if(!b.thumb) b.thumbAuto=false;
   touch();paintThumb(b.id);
 }
@@ -1218,6 +1247,9 @@ const actions={
   importPick(){$("#importFile").click()},exportHtml,exportJson(){download(`markgoong-backup-${stamp().slice(0,8)}.json`,JSON.stringify(db,null,1),"application/json");toast("전체 백업을 내려받았어요.")},
   showBackups,restore(el){restore(el.dataset.n)},
   toggleThumbs(){db.settings.thumbs=!db.settings.thumbs;touch();render();showHud(db.settings.thumbs?"썸네일 보이기":"썸네일 숨기기")},
+  async deadAll(){const ids=db.bookmarks.filter(isDead).map(b=>b.id);if(ids.length&&await ask({title:`노링크 ${ids.length}개를 모두 삭제할까요?`,body:"삭제한 뒤에도 되돌리기로 살릴 수 있어요.",ok:"모두 삭제",danger:true})) deleteMany(ids)},
+  deadOk(el){const id=el.closest(".card,.drow").dataset.id;commit(()=>{const b=db.bookmarks.find(x=>x.id===id);if(b) b.linkOk=b.url});toast("노링크에서 뺐어요.",{label:"되돌리기",fn:undo})},
+  bulkOk(){const ids=new Set(ui.selected);commit(()=>{db.bookmarks.forEach(b=>{if(ids.has(b.id)) b.linkOk=b.url});ui.selected.clear()});toast(`${ids.size}개를 노링크에서 뺐어요.`,{label:"되돌리기",fn:undo})},
   cloudRetry(){store.error="";store.dirty=true;cloudSave()},lockDevice,showHistory,restoreCommit(el){restoreCommit(el.dataset.sha)},
   dedupe(){const rm=[];dupGroups().forEach(g=>{g.sort((a,b)=>a.createdAt-b.createdAt);g.slice(1).forEach(b=>rm.push(b.id))});closeDlg();deleteMany(rm)}
 };
