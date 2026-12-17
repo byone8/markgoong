@@ -144,7 +144,7 @@ main{display:flex;flex-direction:column;min-width:0;height:100%;position:relativ
 .btn:hover{background:var(--surface2);border-color:var(--line2)}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-weight:600}
 .btn.primary:hover{background:var(--primary);border-color:var(--primary);opacity:.88}
-.btn.primary.add-label{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:700;letter-spacing:-.01em}.btn.primary.add-label:hover{background:var(--surface2);border-color:var(--line2);opacity:1}.btn.add-label svg.i{display:none}
+
 .btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
 .btn.icon{width:40px;padding:0;color:var(--muted)}
 .btn.icon:hover{color:var(--ink)}
@@ -336,7 +336,6 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
   .acts-card{opacity:1}.card.pinned .acts-card button:not(.pin){display:grid}
   .imgbox,.two{grid-template-columns:1fr}.preview{max-width:240px}
   .row .tools{display:flex}.row .n{visibility:hidden}
-  .btn.add-label span{display:none}.btn.add-label svg.i{display:block}
   /* 폰: 1줄 = 메뉴 · 보기 · 정렬 / 2줄 = 검색 · 설정 · 추가 */
   .top{row-gap:10px}
   .top .spacer{display:block;order:4;flex:0 0 100%;height:0}
@@ -368,7 +367,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
         <option value="manual">직접 정렬</option><option value="rating">별점순</option><option value="newest">최근 추가순</option><option value="used">많이 연 순</option><option value="recent">최근 연 순</option><option value="name">이름순</option>
       </select>
       <button class="btn icon" data-action="settings" aria-label="설정" title="설정, 가져오기, 내보내기"></button>
-      <button class="btn primary add-label" data-action="add" title="즐겨찾기 추가 ( N )"></button>
+      <button class="btn icon add-label" data-action="add" title="즐겨찾기 추가 ( N )" aria-label="즐겨찾기 추가"></button>
     </div>
     <div class="content" id="content"></div>
     <div class="dropzone" id="dz">이곳에 놓으면 즐겨찾기에 추가돼요</div>
@@ -387,7 +386,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const ICONS={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',list:'<rect x="4" y="5" width="6" height="5"/><rect x="4" y="14" width="6" height="5"/><path d="M13 7h7M13 16h7"/>',rows:'<path d="M4 6h16M4 12h16M4 18h16"/>',pin:'<path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',check:'<path d="m5 12 5 5 9-10"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',chev:'<path d="m9 6 6 6-6 6"/>',bar:'<path d="M7 4h10v16l-5-4-5 4z"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dash:'<rect x="3.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="13" y="4" width="7.5" height="9" rx="1.5"/><path d="M13 17h7.5M13 20h5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 1-10z"/>',all:'<path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10c5 0 8-2 10-6 2 4 5 6 10 6z"/>',inbox:'<path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/>',unlink:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l3 3M20 20l-3-3"/>',image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/>'};
+const ICONS={mark:'<path d="M6 3.6h12v16.8l-6-4.2-6 4.2z"/><path d="M12 3.6v12.6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',list:'<rect x="4" y="5" width="6" height="5"/><rect x="4" y="14" width="6" height="5"/><path d="M13 7h7M13 16h7"/>',rows:'<path d="M4 6h16M4 12h16M4 18h16"/>',pin:'<path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',check:'<path d="m5 12 5 5 9-10"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',chev:'<path d="m9 6 6 6-6 6"/>',bar:'<path d="M7 4h10v16l-5-4-5 4z"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dash:'<rect x="3.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="13" y="4" width="7.5" height="9" rx="1.5"/><path d="M13 17h7.5M13 20h5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 1-10z"/>',all:'<path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10c5 0 8-2 10-6 2 4 5 6 10 6z"/>',inbox:'<path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/>',unlink:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l3 3M20 20l-3-3"/>',image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
 /* ---------- 데이터 ---------- */
@@ -792,7 +791,7 @@ function paintStatic(){
   $(".menu").innerHTML=ic("menu");
   $(".panel").innerHTML=ic("panel");
   $('[data-action="settings"]').innerHTML=ic("gear");
-  $('[data-action="add"]').innerHTML=ic("plus")+"<span>즐겨찾기 추가</span>";
+  $('[data-action="add"]').innerHTML=ic("mark");
 }
 
 /* ---------- 조회 ---------- */
