@@ -439,7 +439,7 @@ function normalize(raw){
     folderId:folderIds.has(String(b.folderId))?String(b.folderId):(b.modeId&&modeIds.has(String(b.modeId))?String(b.modeId):null),tags:(Array.isArray(b.tags)?b.tags:[]).map(t=>String(t).trim()).filter(Boolean).slice(0,20),
     memo:String(b.memo||"").slice(0,2000),thumb:safeThumb(b.thumb),fit:b.fit==="contain"?"contain":"cover",pinned:!!b.pinned,
     rating:Math.min(5,Math.max(0,Math.round(Number(b.rating)||0))),
-    thumbAuto:!!b.thumbAuto,metaAt:Number(b.metaAt)||0,noAuto:!!b.noAuto,linkOk:typeof b.linkOk==="string"?b.linkOk:"",
+    thumbAuto:!!b.thumbAuto,metaAt:Number(b.metaAt)||0,noAuto:!!b.noAuto,linkOk:typeof b.linkOk==="string"?b.linkOk:"",blocked:typeof b.blocked==="string"?b.blocked:"",
     clicks:Number(b.clicks)||0,lastOpened:Number(b.lastOpened)||0,createdAt:Number(b.createdAt)||0,order:Number.isFinite(b.order)?b.order:i
   }));
   return d;
@@ -570,7 +570,41 @@ async function loadInfo(){
 }
 function infoOf(b){return INFO.links[b.url]||null}
 function infoImg(b){if(!db.settings.autoThumb||b.noAuto) return "";const i=infoOf(b);return i&&typeof i.img==="string"&&/^https:\/\//.test(i.img)?i.img:""}
-function isDead(b){const i=infoOf(b);return !!(i&&i.dead&&b.linkOk!==b.url)}
+function isDead(b){const i=infoOf(b);return !!(((i&&i.dead)||b.blocked===b.url)&&b.linkOk!==b.url)}
+function deadWhy(b){const i=infoOf(b);return i&&i.dead?(i.why||"열 수 없음"):"이 기기에서 열리지 않음 (접속 차단)"}
+/* 이 기기에서 확인: 서버(미국)에선 열리지만 한국에선 차단된 사이트 등은 사용자 브라우저로 직접 접속해 봐야 알 수 있음.
+   no-cors 요청은 내용은 못 읽지만, 연결이 되면 성공·연결이 끊기면 실패라서 '열리는지'만 정확히 알 수 있음. */
+const LC={running:false,done:0,total:0};
+function lcTarget(b){try{const u=new URL(b.url),h=u.hostname;return u.protocol==="https:"&&!(h==="localhost"||h.endsWith(".local")||/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h))}catch{return false}}
+async function lcProbe(url,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{await fetch(url,{mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal});return true}catch{return false}finally{clearTimeout(t);c.abort()}}
+async function localCheck(quiet){
+  if(LC.running) return;
+  if(!navigator.onLine){if(!quiet) toast("인터넷 연결을 확인해 주세요.");return}
+  const list=db.bookmarks.filter(lcTarget),urls=[...new Set(list.map(b=>b.url))];
+  if(!urls.length) return;
+  LC.running=true;LC.done=0;LC.total=urls.length;if(!quiet) render();
+  try{
+    if(!(await lcProbe("https://www.google.com/generate_204",8000))&&!(await lcProbe("https://www.naver.com/",8000))){if(!quiet) toast("인터넷이 불안정해서 확인하지 못했어요.");return}
+    /* 한국의 차단은 들쭉날쭉해서(같은 사이트도 가끔 연결됨) 링크마다 두 번씩 접속해 보고 사이트 단위로 판단:
+       정상 사이트는 실패가 거의 0이라, 한 사이트에서 실패가 2번 이상·10% 이상이면 그 사이트 링크를 모두 차단으로 봄 */
+    const q=urls.flatMap(u=>[u,u]),bad={},host={},hostOf=u=>{try{return new URL(u).hostname}catch{return u}};let i=0;LC.total=q.length;
+    const tick=()=>{LC.done++;const el=$("#lcBtn");if(el) el.lastChild.textContent=` 확인 중 ${Math.round(LC.done/LC.total*100)}%`};
+    await Promise.all(Array.from({length:8},async()=>{while(i<q.length){const u=q[i++],ok=await lcProbe(u),h=host[hostOf(u)]||(host[hostOf(u)]={n:0,f:0});h.n++;if(!ok){h.f++;bad[u]=(bad[u]||0)+1}tick()}}));
+    const fail=new Set(urls.filter(u=>{const h=host[hostOf(u)];return bad[u]>=2||(h.f>=2&&h.f/h.n>=.1)}));
+    const failProbes=Object.values(bad).reduce((x,y)=>x+y,0);
+    if(failProbes>Math.max(40,q.length*.5)){if(!quiet) toast("실패가 너무 많아요. 인터넷 상태를 확인하고 다시 해 주세요.");return}
+    /* 한 번 차단으로 잡힌 링크는 남겨 둠(차단이 들쭉날쭉해서 다음 확인 때 우연히 열릴 수 있음). 빼려면 ✓ 또는 주소 수정 */
+    let added=0;const changed=db.bookmarks.some(b=>fail.has(b.url)&&b.blocked!==b.url);
+    const apply=()=>db.bookmarks.forEach(b=>{if(!lcTarget(b)) return;
+      if(fail.has(b.url)&&b.blocked!==b.url){b.blocked=b.url;if(b.linkOk!==b.url&&!(infoOf(b)?.dead)) added++}});
+    if(changed){if(quiet){apply();touch();render()}else commit(apply)}
+    try{localStorage.setItem("mg-lc-at",String(Date.now()))}catch{}
+    if(!quiet) toast(added?`이 기기에서 안 열리는 링크 ${added}개를 노링크로 보냈어요.`:"새로 안 열리는 링크는 없어요.");
+    else if(added) toast(`이 기기에서 안 열리는 링크 ${added}개를 노링크로 보냈어요.`);
+  }finally{LC.running=false;render()}
+}
+function lcAuto(){let at=0;try{at=Number(localStorage.getItem("mg-lc-at"))||0}catch{}if(Date.now()-at>864e5) setTimeout(()=>localCheck(true),15000)}
 async function cloudSave(){
   clearTimeout(saveTimer);
   if(!cloud.on||!cloud.token||!store.dirty) {renderStore();return}
@@ -632,7 +666,7 @@ function cloudLock(msg){
     cloud.token=tok;cloud.remember=rm;
     try{if(rm) localStorage.setItem("mg-token",tok);else sessionStorage.setItem("mg-token",tok)}catch{}
     if(!rm){kvSet(PATH_KEY+":cache",null);kvSet(PATH_KEY+":cloud",null)}
-    L.hidden=true;L.innerHTML="";render();await cloudStart();takeIncoming();
+    L.hidden=true;L.innerHTML="";render();await cloudStart();takeIncoming();lcAuto();
   };
 }
 async function lockDevice(){
@@ -720,7 +754,7 @@ async function boot(){
     const inf=cloud.remember&&await kvGet(PATH_KEY+":info");if(inf&&inf.links){INFO.checkedAt=inf.checkedAt||0;INFO.links=inf.links}
     applyTheme();ensureView();paintStatic();render();
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("preload")));
-    if(cloud.token){await cloudStart();takeIncoming()}else cloudLock();
+    if(cloud.token){await cloudStart();takeIncoming();lcAuto()}else cloudLock();
     return;
   }
   const f=normalize(window.MARKGOONG_DATA),c=await kvGet(PATH_KEY+":cache"),cache=c?normalize(c):null;
@@ -880,7 +914,7 @@ function cardHtml(b){
     <div class="meta"><a class="title" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" data-open title="${esc(b.title)}">${esc(b.title)}</a>
       ${rateHtml(b)}
       <div class="host">${esc(hostOf(b.url))}</div>
-      ${isDead(b)?`<div class="why">${ic("unlink")}${esc(infoOf(b).why||"열 수 없음")}</div>`:""}
+      ${isDead(b)?`<div class="why">${ic("unlink")}${esc(deadWhy(b))}</div>`:""}
       ${b.memo?`<p class="memo">${esc(b.memo)}</p>`:""}
       ${b.tags.length?`<div class="tags">${b.tags.slice(0,4).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div>`:""}
     </div>
@@ -910,13 +944,14 @@ function renderMain(){
   const inFolder=ui.view.type==="folder",hasKids=inFolder&&childFolders(ui.view.id).length>0;
   h+=`<div class="head"><div>${crumbs()}<h2>${esc(viewTitle())}</h2><div class="count">${list.length}개${ui.query||ui.tag?" 찾음":""}</div></div><div class="acts">
     ${hasKids?`<button class="btn" data-action="toggleDeep" aria-pressed="${ui.deep}" title="하위 폴더의 즐겨찾기까지 한꺼번에 보기">${ic("folder")}하위 폴더 포함</button>`:""}
+    ${ui.view.type==="dead"&&location.protocol.startsWith("http")?`<button class="btn" id="lcBtn" data-action="localCheck" ${LC.running?"disabled":""} title="이 기기(인터넷)에서 각 링크가 열리는지 직접 확인해요. 한국에서 차단된 사이트처럼 서버 검사로는 못 잡는 링크를 찾아요.">${ic("check")}<span>${LC.running?` 확인 중 ${Math.round(LC.done/(LC.total||1)*100)}%`:"이 기기에서 확인"}</span></button>`:""}
     ${ui.view.type==="dead"&&list.length?`<button class="btn danger" data-action="deadAll">${ic("trash")}모두 삭제</button>`:""}
     ${inFolder?`<button class="btn" data-action="editFolder" data-id="${esc(ui.view.id)}">${ic("edit")}폴더 편집</button><button class="btn" data-action="exportFolder" data-id="${esc(ui.view.id)}" title="이 폴더(하위 폴더 포함) 내보내기">${ic("up")}내보내기</button>`:""}
     <button class="btn" data-action="openAll" ${list.length?"":"disabled"}>${ic("open")}전부 열기</button>
     <button class="btn" data-action="toggleSelect" aria-pressed="${ui.selecting}">${ic("check")}${ui.selecting?"선택 끝내기":"여러 개 선택"}</button></div></div>`;
   if(inFolder) h+=folderTiles(ui.view.id);
   if(ui.view.type==="unfiled"&&list.length) h+=`<p class="hint" style="margin:-6px 2px 16px">폴더 없이 넣은 즐겨찾기예요. 카드를 왼쪽 폴더로 끌어다 놓거나, 여러 개 선택으로 골라 옮기면 정리돼요.</p>`;
-  if(ui.view.type==="dead") h+=`<p class="hint" style="margin:-6px 2px 16px">열리지 않는 링크를 자동으로 모아요. 고치려면 편집에서 주소를 바꾸고, 사실 잘 열리는 곳이면 ✓ 버튼으로 목록에서 빼세요. ${cloud.on?(INFO.checkedAt?"마지막 검사: "+new Date(INFO.checkedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" · 6시간마다 자동 검사":"아직 검사 전이에요. 6시간 안에 자동으로 검사해요."):"웹 버전(GitHub 저장)에서만 검사해요."}</p>`;
+  if(ui.view.type==="dead") h+=`<p class="hint" style="margin:-6px 2px 16px">열리지 않는 링크를 자동으로 모아요. 고치려면 편집에서 주소를 바꾸고, 사실 잘 열리는 곳이면 ✓ 버튼으로 목록에서 빼세요. ${cloud.on?(INFO.checkedAt?"마지막 검사: "+new Date(INFO.checkedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" · 6시간마다 자동 검사":"아직 검사 전이에요. 6시간 안에 자동으로 검사해요."):"웹 버전(GitHub 저장)에서만 검사해요."} 한국에서 차단된 사이트처럼 서버에선 열리지만 여기서 안 열리는 링크는 '이 기기에서 확인'으로 잡아요(하루 한 번 자동).</p>`;
   h+=tagChips();
   if(ui.selecting){
     h+=`<div class="bulk"><strong>${ui.selected.size}개 선택</strong><button class="btn" data-action="selAll">모두 선택</button><select id="bulkMove" aria-label="옮길 곳"><option value="">옮길 폴더 선택</option>${folderOptions("__none__",null,"미분류 (폴더 없음)").replace('value=""','value="root"')}</select><button class="btn" data-action="bulkOpen" ${ui.selected.size?"":"disabled"}>열기</button>${ui.view.type==="dead"?`<button class="btn" data-action="bulkOk" ${ui.selected.size?"":"disabled"}>노링크에서 빼기</button>`:""}<button class="btn" data-action="bulkExport" ${ui.selected.size?"":"disabled"}>내보내기</button><button class="btn danger" data-action="bulkDel" ${ui.selected.size?"":"disabled"}>삭제</button></div>`;
@@ -1365,6 +1400,7 @@ const actions={
   showBackups,restore(el){restore(el.dataset.n)},
   toggleThumbs(){db.settings.thumbs=!db.settings.thumbs;touch();render();showHud(db.settings.thumbs?"썸네일 보이기":"썸네일 숨기기")},
   async deadAll(){const ids=db.bookmarks.filter(isDead).map(b=>b.id);if(ids.length&&await ask({title:`노링크 ${ids.length}개를 모두 삭제할까요?`,body:"삭제한 뒤에도 되돌리기로 살릴 수 있어요.",ok:"모두 삭제",danger:true})) deleteMany(ids)},
+  localCheck(){localCheck(false)},
   deadOk(el){const id=el.closest(".card,.drow").dataset.id;commit(()=>{const b=db.bookmarks.find(x=>x.id===id);if(b) b.linkOk=b.url});toast("노링크에서 뺐어요.",{label:"되돌리기",fn:undo})},
   bulkOk(){const ids=new Set(ui.selected);commit(()=>{db.bookmarks.forEach(b=>{if(ids.has(b.id)) b.linkOk=b.url});ui.selected.clear()});toast(`${ids.size}개를 노링크에서 뺐어요.`,{label:"되돌리기",fn:undo})},
   async install(){if(!installEvt) return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;closeIfOpen()},
