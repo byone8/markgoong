@@ -675,6 +675,19 @@ function takeIncoming(){
   if(!m) return;
   let title=p.get("title")||"";if(!title&&text) title=text.replace(m[0],"").trim();
   openEditor(null,{url:m[0],title});
+  /* 크롬 확장(우클릭 메뉴)이 연 작은 창: 추가하면 바로 저장하고 창을 닫음, 취소해도 닫음 */
+  if(p.get("popup")==="1"){
+    const before=db.bookmarks.length;
+    $("#dlg").addEventListener("close",async()=>{
+      const added=db.bookmarks.length>before;
+      if(added){clearTimeout(saveTimer);
+        if(cloud.on){if(store.dirty) await cloudSave()}else if(store.state==="connected") await saveToFolder();
+        const saved=cloud.on||store.state==="connected"?!store.dirty&&!store.error:true; /* 로컬(폴더 연결 없음)은 이 브라우저에 이미 보관됨 */
+        if(!saved){toast("아직 저장하지 못했어요. 이 창을 닫지 말고 잠시 기다려 주세요.");return}
+        toast("MarkGoong에 추가했어요.");}
+      setTimeout(()=>window.close(),added?700:0);
+    },{once:true});
+  }
 }
 let installEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});

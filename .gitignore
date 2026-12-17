@@ -2,3 +2,4 @@
 data/
 *.json
 !vault.json
+!extension/manifest.json
